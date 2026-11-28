@@ -28,9 +28,11 @@ readme = f"""# CausalTraj-Guard
 
 **Orthogonal Kinematic-Causal Trajectory Consistency and Mamba-EKF State-Space Attestation for Cooperative V2X Corridors**
 
-Faysal A. Chowdhoury and Lu Sun
-Department of Civil Engineering Technology, Environmental Management and Safety,
-Rochester Institute of Technology, Rochester, NY, USA ({{smcite, lxsite}}@rit.edu)
+Faysal A. Chowdhoury<sup>1,*</sup> and Lu Sun<sup>2</sup>
+
+<sup>1</sup>*Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology, 78 Lomb Memorial Dr., Rochester, NY 14623, USA; smcite@rit.edu*<br>
+<sup>2</sup>*Center for Cognitive Science, Personalized Health Technology Research Center of Excellence, Department of Computing and Information Sciences, Department of Civil Engineering Technology, Environmental Management and Safety; Rochester Institute of Technology, 78 Lomb Memorial Dr., Rochester, NY 14623, USA; lxsite@rit.edu*<br>
+<sup>*</sup>*Correspondence: smcite@rit.edu*
 
 CausalTraj-Guard (CTG) is an unsupervised roadside-unit (RSU) misbehaviour detector for V2X
 Basic Safety Messages. It is trained and calibrated on **benign real NGSIM trajectories only** and

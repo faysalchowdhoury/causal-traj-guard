@@ -5,11 +5,11 @@ authors:
   - family-names: Chowdhoury
     given-names: Faysal A.
     email: smcite@rit.edu
-    affiliation: "Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology, Rochester, NY, USA"
+    affiliation: "Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology, 78 Lomb Memorial Dr., Rochester, NY 14623, USA"
   - family-names: Sun
     given-names: Lu
     email: lxsite@rit.edu
-    affiliation: "Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology, Rochester, NY, USA"
+    affiliation: "Center for Cognitive Science, Personalized Health Technology Research Center of Excellence, Department of Computing and Information Sciences, Department of Civil Engineering Technology, Environmental Management and Safety; Rochester Institute of Technology, 78 Lomb Memorial Dr., Rochester, NY 14623, USA"
 license: MIT
 repository-code: "https://github.com/faysalchowdhoury/causal-traj-guard"
 date-released: 2026-11-28
