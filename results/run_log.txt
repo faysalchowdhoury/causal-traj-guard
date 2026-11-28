@@ -1,0 +1,154 @@
+14:35:55 loading real NGSIM blocks
+14:36:21 splits {"train": {"episodes_available": 10625, "episodes_used": 4000, "frame_range": [0, 5399], "vehicles": 1292}, "cal": {"episodes_available": 3597, "episodes_used": 1500, "frame_range": [6000, 8699], "vehicles": 619}, "test": {"episodes_available": 4626, "episodes_used": 1500, "frame_range": [9301, 12599], "vehicles": 681}, "i80_recal": {"episodes_available": 1861, "episodes_used": 600, "vehicles": 298}, "i80_test": {"episodes_available": 3747, "episodes_used": 1500, "vehicles": 601}}
+14:36:25 data stats {"train": {"mean_speed_mps": 12.398984909057617, "frac_congested": 0.086646875, "frac_transitional": 0.604359375, "frac_freeflow": 0.30899375}, "cal": {"mean_speed_mps": 9.057493209838867, "frac_congested": 0.29949166666666666, "frac_transitional": 0.590225, "frac_freeflow": 0.11028333333333333}, "us101": {"mean_speed_mps": 8.74353313446045, "frac_congested": 0.3288583333333333, "frac_transitional": 0.5546166666666666, "frac_freeflow": 0.116525}, "i80": {"mean_speed_mps": 6.537524700164795, "frac_congested": 0.5724083333333333, "frac_transitional": 0.40350833333333336, "frac_freeflow": 0.024083333333333335}}
+14:36:25 fitting IDM car-following model on benign train pairs
+14:36:30 IDM {'coef': [0.3709472715854645, 0.0012780773686245084, -0.0055197481997311115, 0.07926743477582932], 'tau_frames': 6, 'rms': 1.347362995147705, 'rms_zero': 1.482660174369812, 'n_points': 300000, 'nonlinear_idm': {'theta': [0.10000000001463358, 7.999999999999992, 44.99999999999417, 0.1000000000000036, 0.5000000000000084], 'rms': 1.7697168388606026, 'rms_zero': 1.463311791419983}, 'tau_scan': [{'tau_frames': 0, 'rms': 1.417856216430664}, {'tau_frames': 1, 'rms': 1.4408189058303833}, {'tau_frames': 2, 'rms': 1.4404659271240234}, {'tau_frames': 3, 'rms': 1.4309543371200562}, {'tau_frames': 4, 'rms': 1.3967578411102295}, {'tau_frames': 5, 'rms': 1.363754153251648}, {'tau_frames': 6, 'rms': 1.347362995147705}, {'tau_frames': 7, 'rms': 1.3484559059143066}, {'tau_frames': 8, 'rms': 1.3697575330734253}, {'tau_frames': 9, 'rms': 1.3758459091186523}, {'tau_frames': 10, 'rms': 1.3989392518997192}, {'tau_frames': 11, 'rms': 1.4076359272003174}, {'tau_frames': 12, 'rms': 1.4120244979858398}, {'tau_frames': 13, 'rms': 1.42084801197052}, {'tau_frames': 14, 'rms': 1.4288355112075806}, {'tau_frames': 15, 'rms': 1.436638355255127}]}
+14:36:31 === seed 42 ===
+14:36:32   training Mamba-EKF [full]
+14:37:21     [full] epoch 1/6 nll=-0.6003 orth=9.7306 style=0.9750
+14:38:05     [full] epoch 2/6 nll=-1.0031 orth=2.9080 style=0.8822
+14:38:48     [full] epoch 3/6 nll=-1.3782 orth=1.4145 style=0.8172
+14:39:30     [full] epoch 4/6 nll=-1.5396 orth=1.2209 style=0.7780
+14:40:12     [full] epoch 5/6 nll=-1.6919 orth=1.5592 style=0.7663
+14:41:01     [full] epoch 6/6 nll=-1.8801 orth=1.2421 style=0.7565
+14:41:01   training Mamba-EKF [noorth]
+14:41:54     [noorth] epoch 1/6 nll=-0.9491 orth=108.1572 style=0.8239
+14:42:40     [noorth] epoch 2/6 nll=-1.4769 orth=120.5012 style=0.3723
+14:43:22     [noorth] epoch 3/6 nll=-1.7276 orth=108.8619 style=0.2405
+14:44:05     [noorth] epoch 4/6 nll=-1.9181 orth=97.9429 style=0.2025
+14:44:48     [noorth] epoch 5/6 nll=-2.0886 orth=96.5867 style=0.1838
+14:45:38     [noorth] epoch 6/6 nll=-2.2556 orth=93.2696 style=0.1704
+14:45:38   training Mamba-EKF [ekf]
+14:45:53     [ekf] epoch 1/6 nll=-0.5546
+14:46:06     [ekf] epoch 2/6 nll=-0.7044
+14:46:17     [ekf] epoch 3/6 nll=-0.8502
+14:46:28     [ekf] epoch 4/6 nll=-0.9958
+14:46:39     [ekf] epoch 5/6 nll=-1.1372
+14:46:52     [ekf] epoch 6/6 nll=-1.2786
+14:46:52   training LSTM-AE
+14:47:14   training supervised GBM on attack type 1 only
+14:47:29   scoring calibration set
+14:47:47   scoring us101 benign
+14:50:46   scoring i80 benign
+14:54:01   seed 42 done (18.1 min elapsed)
+14:54:01 === seed 102 ===
+14:54:02   training Mamba-EKF [full]
+14:54:56     [full] epoch 1/6 nll=-0.6048 orth=8.4624 style=0.9610
+14:55:44     [full] epoch 2/6 nll=-0.9904 orth=1.0875 style=0.8824
+14:56:27     [full] epoch 3/6 nll=-1.3607 orth=0.6311 style=0.8304
+14:57:17     [full] epoch 4/6 nll=-1.5378 orth=0.6970 style=0.7932
+14:58:01     [full] epoch 5/6 nll=-1.7282 orth=0.8693 style=0.7497
+14:58:46     [full] epoch 6/6 nll=-1.9838 orth=1.2096 style=0.7422
+14:58:46   training Mamba-EKF [noorth]
+14:59:28     [noorth] epoch 1/6 nll=-0.9089 orth=109.5878 style=0.8355
+15:00:15     [noorth] epoch 2/6 nll=-1.4221 orth=134.9128 style=0.4309
+15:01:02     [noorth] epoch 3/6 nll=-1.7010 orth=110.4631 style=0.2528
+15:01:47     [noorth] epoch 4/6 nll=-1.9044 orth=109.0903 style=0.2037
+15:02:34     [noorth] epoch 5/6 nll=-2.0831 orth=114.3890 style=0.1758
+15:03:19     [noorth] epoch 6/6 nll=-2.2554 orth=97.7816 style=0.1700
+15:03:19   training Mamba-EKF [ekf]
+15:03:31     [ekf] epoch 1/6 nll=-0.5556
+15:03:41     [ekf] epoch 2/6 nll=-0.7050
+15:03:50     [ekf] epoch 3/6 nll=-0.8504
+15:04:02     [ekf] epoch 4/6 nll=-0.9947
+15:04:12     [ekf] epoch 5/6 nll=-1.1369
+15:04:21     [ekf] epoch 6/6 nll=-1.2790
+15:04:21   training LSTM-AE
+15:04:43   training supervised GBM on attack type 1 only
+15:04:56   scoring calibration set
+15:05:13   scoring us101 benign
+15:08:05   scoring i80 benign
+15:11:11   seed 102 done (35.3 min elapsed)
+15:11:11 === seed 202 ===
+15:11:12   training Mamba-EKF [full]
+15:12:09     [full] epoch 1/6 nll=-0.6110 orth=9.1138 style=0.9752
+15:12:53     [full] epoch 2/6 nll=-1.0546 orth=2.0520 style=0.9304
+15:13:36     [full] epoch 3/6 nll=-1.3824 orth=0.8111 style=0.8900
+15:14:20     [full] epoch 4/6 nll=-1.5611 orth=0.8277 style=0.8567
+15:15:18     [full] epoch 5/6 nll=-1.7525 orth=0.6640 style=0.8302
+15:15:58     [full] epoch 6/6 nll=-2.0164 orth=0.7549 style=0.7995
+15:15:58   training Mamba-EKF [noorth]
+15:16:43     [noorth] epoch 1/6 nll=-0.9513 orth=152.0634 style=0.8806
+15:17:27     [noorth] epoch 2/6 nll=-1.4462 orth=181.1215 style=0.4162
+15:18:09     [noorth] epoch 3/6 nll=-1.7137 orth=131.1818 style=0.2509
+15:18:48     [noorth] epoch 4/6 nll=-1.9036 orth=122.1697 style=0.1963
+15:19:30     [noorth] epoch 5/6 nll=-2.0786 orth=110.3130 style=0.1707
+15:20:13     [noorth] epoch 6/6 nll=-2.2476 orth=100.4270 style=0.1616
+15:20:13   training Mamba-EKF [ekf]
+15:20:23     [ekf] epoch 1/6 nll=-0.5561
+15:20:34     [ekf] epoch 2/6 nll=-0.7044
+15:20:43     [ekf] epoch 3/6 nll=-0.8506
+15:20:54     [ekf] epoch 4/6 nll=-0.9945
+15:21:04     [ekf] epoch 5/6 nll=-1.1384
+15:21:16     [ekf] epoch 6/6 nll=-1.2832
+15:21:16   training LSTM-AE
+15:21:37   training supervised GBM on attack type 1 only
+15:21:49   scoring calibration set
+15:22:07   scoring us101 benign
+15:24:35   scoring i80 benign
+15:27:33   seed 202 done (51.6 min elapsed)
+15:27:33 === seed 302 ===
+15:27:34   training Mamba-EKF [full]
+15:28:40     [full] epoch 1/6 nll=-0.6144 orth=8.2580 style=0.9557
+15:29:26     [full] epoch 2/6 nll=-1.0588 orth=2.2150 style=0.8993
+15:30:13     [full] epoch 3/6 nll=-1.3925 orth=1.4261 style=0.8468
+15:30:52     [full] epoch 4/6 nll=-1.5956 orth=0.9485 style=0.7941
+15:31:40     [full] epoch 5/6 nll=-1.8624 orth=0.6369 style=0.7478
+15:32:28     [full] epoch 6/6 nll=-2.1145 orth=0.6943 style=0.7131
+15:32:28   training Mamba-EKF [noorth]
+15:33:15     [noorth] epoch 1/6 nll=-0.9300 orth=138.9052 style=0.8165
+15:33:57     [noorth] epoch 2/6 nll=-1.4653 orth=169.7648 style=0.4089
+15:34:41     [noorth] epoch 3/6 nll=-1.7276 orth=123.6895 style=0.2458
+15:35:31     [noorth] epoch 4/6 nll=-1.9166 orth=109.6675 style=0.2106
+15:36:19     [noorth] epoch 5/6 nll=-2.0889 orth=111.6635 style=0.1867
+15:37:04     [noorth] epoch 6/6 nll=-2.2575 orth=108.2837 style=0.1859
+15:37:04   training Mamba-EKF [ekf]
+15:37:15     [ekf] epoch 1/6 nll=-0.5555
+15:37:25     [ekf] epoch 2/6 nll=-0.7043
+15:37:35     [ekf] epoch 3/6 nll=-0.8505
+15:37:46     [ekf] epoch 4/6 nll=-0.9945
+15:37:56     [ekf] epoch 5/6 nll=-1.1373
+15:38:07     [ekf] epoch 6/6 nll=-1.2786
+15:38:07   training LSTM-AE
+15:38:32   training supervised GBM on attack type 1 only
+15:38:44   scoring calibration set
+15:39:02   scoring us101 benign
+15:41:42   scoring i80 benign
+15:45:13   seed 302 done (69.3 min elapsed)
+15:45:13 === seed 402 ===
+15:45:15   training Mamba-EKF [full]
+15:46:00     [full] epoch 1/6 nll=-0.5994 orth=8.3202 style=1.0023
+15:46:45     [full] epoch 2/6 nll=-0.9920 orth=1.6369 style=0.9524
+15:47:30     [full] epoch 3/6 nll=-1.4061 orth=0.9658 style=0.9031
+15:48:14     [full] epoch 4/6 nll=-1.6089 orth=1.7457 style=0.8409
+15:48:55     [full] epoch 5/6 nll=-1.8110 orth=0.5379 style=0.7843
+15:49:34     [full] epoch 6/6 nll=-2.0472 orth=0.5102 style=0.6852
+15:49:34   training Mamba-EKF [noorth]
+15:50:17     [noorth] epoch 1/6 nll=-0.9173 orth=134.0444 style=0.8873
+15:50:59     [noorth] epoch 2/6 nll=-1.4362 orth=196.8645 style=0.4938
+15:51:39     [noorth] epoch 3/6 nll=-1.7205 orth=123.9224 style=0.2700
+15:52:26     [noorth] epoch 4/6 nll=-1.9126 orth=100.3700 style=0.2148
+15:53:13     [noorth] epoch 5/6 nll=-2.0868 orth=98.2142 style=0.1778
+15:54:02     [noorth] epoch 6/6 nll=-2.2555 orth=95.3224 style=0.1644
+15:54:02   training Mamba-EKF [ekf]
+15:54:13     [ekf] epoch 1/6 nll=-0.5560
+15:54:24     [ekf] epoch 2/6 nll=-0.7051
+15:54:34     [ekf] epoch 3/6 nll=-0.8514
+15:54:44     [ekf] epoch 4/6 nll=-0.9943
+15:54:54     [ekf] epoch 5/6 nll=-1.1379
+15:55:04     [ekf] epoch 6/6 nll=-1.2789
+15:55:04   training LSTM-AE
+15:55:24   training supervised GBM on attack type 1 only
+15:55:35   scoring calibration set
+15:55:52   scoring us101 benign
+15:58:53   scoring i80 benign
+16:02:17   seed 402 done (86.4 min elapsed)
+16:02:17 latency benchmark
+16:02:17   real I-80 frame 19: 199 vehicles with 2 s history
+16:02:17   N=10: 1.45 ms/frame
+16:02:17   N=25: 2.05 ms/frame
+16:02:18   N=50: 3.47 ms/frame
+16:02:18   N=100: 5.74 ms/frame
+16:02:19   N=150: 12.92 ms/frame
+16:02:20   N=199: 26.82 ms/frame
+16:02:23 done in 86.5 min

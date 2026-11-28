@@ -1,0 +1,49 @@
+\begin{table*}[!t]
+\centering
+\caption{Empirical false-positive rate on held-out benign frames versus the conformal target $\alpha$ (mean$\pm$std, five seeds). Thresholds are calibrated on the US-101 calibration block only; the last row re-calibrates on the first two minutes of I-80. Aggressive drivers: top-quintile acceleration spread or bottom-quintile time headway (train-set thresholds). Values above $\alpha$ indicate violated control.}
+\label{tab:fpr}
+\setlength{\tabcolsep}{2.4pt}
+\footnotesize
+\begin{tabular}{lllcccccc}
+\toprule
+Corridor & Detector & Conformal & $\alpha$ & All & Aggressive & Nominal & Congested & Free-flow \\
+\midrule
+US-101 & CTG (full) & global & 0.005 & 0.0010{\scriptsize$\pm$0.0000} & 0.0018{\scriptsize$\pm$0.0001} & 0.0008{\scriptsize$\pm$0.0000} & 0.0009{\scriptsize$\pm$0.0001} & 0.0012{\scriptsize$\pm$0.0000} \\
+ &  &  & 0.01 & 0.0023{\scriptsize$\pm$0.0001} & 0.0029{\scriptsize$\pm$0.0001} & 0.0022{\scriptsize$\pm$0.0000} & 0.0033{\scriptsize$\pm$0.0001} & 0.0019{\scriptsize$\pm$0.0001} \\
+ &  &  & 0.05 & 0.0273{\scriptsize$\pm$0.0006} & 0.0388{\scriptsize$\pm$0.0013} & 0.0248{\scriptsize$\pm$0.0005} & 0.0290{\scriptsize$\pm$0.0007} & 0.0277{\scriptsize$\pm$0.0008} \\
+\addlinespace[1pt]
+US-101 & CTG (full) & Mondrian & 0.005 & 0.0010{\scriptsize$\pm$0.0000} & 0.0017{\scriptsize$\pm$0.0000} & 0.0008{\scriptsize$\pm$0.0000} & 0.0006{\scriptsize$\pm$0.0000} & 0.0014{\scriptsize$\pm$0.0001} \\
+ &  &  & 0.01 & 0.0024{\scriptsize$\pm$0.0002} & 0.0040{\scriptsize$\pm$0.0006} & 0.0020{\scriptsize$\pm$0.0001} & 0.0017{\scriptsize$\pm$0.0000} & 0.0022{\scriptsize$\pm$0.0001} \\
+ &  &  & 0.05 & 0.0268{\scriptsize$\pm$0.0007} & 0.0401{\scriptsize$\pm$0.0015} & 0.0238{\scriptsize$\pm$0.0006} & 0.0233{\scriptsize$\pm$0.0007} & 0.0274{\scriptsize$\pm$0.0010} \\
+\addlinespace[1pt]
+US-101 & CTG w/o orthogonal split & Mondrian & 0.005 & 0.0010{\scriptsize$\pm$0.0000} & 0.0017{\scriptsize$\pm$0.0000} & 0.0009{\scriptsize$\pm$0.0000} & 0.0006{\scriptsize$\pm$0.0000} & 0.0015{\scriptsize$\pm$0.0000} \\
+ &  &  & 0.01 & 0.0025{\scriptsize$\pm$0.0001} & 0.0044{\scriptsize$\pm$0.0001} & 0.0021{\scriptsize$\pm$0.0001} & 0.0017{\scriptsize$\pm$0.0000} & 0.0023{\scriptsize$\pm$0.0001} \\
+ &  &  & 0.05 & 0.0285{\scriptsize$\pm$0.0003} & 0.0427{\scriptsize$\pm$0.0002} & 0.0254{\scriptsize$\pm$0.0003} & 0.0239{\scriptsize$\pm$0.0005} & 0.0288{\scriptsize$\pm$0.0006} \\
+\addlinespace[1pt]
+US-101 & EKF-only & global & 0.005 & 0.0021{\scriptsize$\pm$0.0000} & 0.0039{\scriptsize$\pm$0.0000} & 0.0017{\scriptsize$\pm$0.0000} & 0.0009{\scriptsize$\pm$0.0000} & 0.0016{\scriptsize$\pm$0.0000} \\
+ &  &  & 0.01 & 0.0057{\scriptsize$\pm$0.0000} & 0.0100{\scriptsize$\pm$0.0001} & 0.0047{\scriptsize$\pm$0.0000} & 0.0022{\scriptsize$\pm$0.0000} & 0.0043{\scriptsize$\pm$0.0000} \\
+ &  &  & 0.05 & 0.0378{\scriptsize$\pm$0.0000} & 0.0676{\scriptsize$\pm$0.0000} & 0.0313{\scriptsize$\pm$0.0000} & 0.0153{\scriptsize$\pm$0.0000} & 0.0613{\scriptsize$\pm$0.0000} \\
+\addlinespace[1pt]
+I-80 & CTG (full) & global & 0.005 & 0.0105{\scriptsize$\pm$0.0000} & 0.0244{\scriptsize$\pm$0.0001} & 0.0057{\scriptsize$\pm$0.0000} & 0.0088{\scriptsize$\pm$0.0001} & 0.0225{\scriptsize$\pm$0.0008} \\
+ &  &  & 0.01 & 0.0191{\scriptsize$\pm$0.0002} & 0.0415{\scriptsize$\pm$0.0006} & 0.0113{\scriptsize$\pm$0.0002} & 0.0167{\scriptsize$\pm$0.0003} & 0.0444{\scriptsize$\pm$0.0009} \\
+ &  &  & 0.05 & 0.0878{\scriptsize$\pm$0.0012} & 0.1477{\scriptsize$\pm$0.0028} & 0.0669{\scriptsize$\pm$0.0009} & 0.0924{\scriptsize$\pm$0.0019} & 0.1241{\scriptsize$\pm$0.0050} \\
+\addlinespace[1pt]
+I-80 & CTG (full) & Mondrian & 0.005 & 0.0106{\scriptsize$\pm$0.0001} & 0.0256{\scriptsize$\pm$0.0003} & 0.0054{\scriptsize$\pm$0.0000} & 0.0074{\scriptsize$\pm$0.0000} & 0.0280{\scriptsize$\pm$0.0004} \\
+ &  &  & 0.01 & 0.0184{\scriptsize$\pm$0.0001} & 0.0430{\scriptsize$\pm$0.0003} & 0.0098{\scriptsize$\pm$0.0001} & 0.0117{\scriptsize$\pm$0.0001} & 0.0599{\scriptsize$\pm$0.0028} \\
+ &  &  & 0.05 & 0.0816{\scriptsize$\pm$0.0010} & 0.1439{\scriptsize$\pm$0.0025} & 0.0598{\scriptsize$\pm$0.0008} & 0.0781{\scriptsize$\pm$0.0016} & 0.1238{\scriptsize$\pm$0.0072} \\
+\addlinespace[1pt]
+I-80 & CTG w/o orthogonal split & Mondrian & 0.005 & 0.0105{\scriptsize$\pm$0.0000} & 0.0251{\scriptsize$\pm$0.0001} & 0.0054{\scriptsize$\pm$0.0000} & 0.0073{\scriptsize$\pm$0.0000} & 0.0282{\scriptsize$\pm$0.0002} \\
+ &  &  & 0.01 & 0.0182{\scriptsize$\pm$0.0001} & 0.0421{\scriptsize$\pm$0.0002} & 0.0098{\scriptsize$\pm$0.0000} & 0.0117{\scriptsize$\pm$0.0001} & 0.0567{\scriptsize$\pm$0.0010} \\
+ &  &  & 0.05 & 0.0773{\scriptsize$\pm$0.0012} & 0.1350{\scriptsize$\pm$0.0008} & 0.0572{\scriptsize$\pm$0.0013} & 0.0742{\scriptsize$\pm$0.0017} & 0.1174{\scriptsize$\pm$0.0014} \\
+\addlinespace[1pt]
+I-80 & EKF-only & global & 0.005 & 0.0103{\scriptsize$\pm$0.0000} & 0.0274{\scriptsize$\pm$0.0000} & 0.0044{\scriptsize$\pm$0.0000} & 0.0073{\scriptsize$\pm$0.0000} & 0.0304{\scriptsize$\pm$0.0000} \\
+ &  &  & 0.01 & 0.0179{\scriptsize$\pm$0.0000} & 0.0423{\scriptsize$\pm$0.0000} & 0.0094{\scriptsize$\pm$0.0000} & 0.0147{\scriptsize$\pm$0.0000} & 0.0467{\scriptsize$\pm$0.0000} \\
+ &  &  & 0.05 & 0.0708{\scriptsize$\pm$0.0000} & 0.1411{\scriptsize$\pm$0.0001} & 0.0463{\scriptsize$\pm$0.0000} & 0.0634{\scriptsize$\pm$0.0000} & 0.1236{\scriptsize$\pm$0.0002} \\
+\addlinespace[1pt]
+I-80 & CTG (full) & re-cal. (2 min) & 0.005 & 0.0083{\scriptsize$\pm$0.0001} & 0.0197{\scriptsize$\pm$0.0003} & 0.0043{\scriptsize$\pm$0.0001} & -- & -- \\
+ &  &  & 0.01 & 0.0151{\scriptsize$\pm$0.0004} & 0.0333{\scriptsize$\pm$0.0010} & 0.0087{\scriptsize$\pm$0.0001} & -- & -- \\
+ &  &  & 0.05 & 0.0678{\scriptsize$\pm$0.0008} & 0.1195{\scriptsize$\pm$0.0020} & 0.0498{\scriptsize$\pm$0.0006} & -- & -- \\
+\addlinespace[1pt]
+\bottomrule
+\end{tabular}
+\end{table*}

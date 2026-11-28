@@ -1,0 +1,24 @@
+\begin{table*}[!t]
+\centering
+\caption{Zero-shot cross-corridor detection on congested I-80 (no I-80 data used in training or calibration). Same protocol and notation as Table~\ref{tab:us101}.}
+\label{tab:i80}
+\setlength{\tabcolsep}{2.6pt}
+\footnotesize
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{6}{c}{AUROC $\uparrow$} & AUPRC $\uparrow$ & TPR@1\%FPR $\uparrow$ & F1 $\uparrow$ \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}\cmidrule(lr){10-10}
+Method & Offset & Kinem. & Replay & Ghost & Creep & All & All & All & All \\
+\midrule
+Rule-based (J2945/1) & 0.504{\scriptsize$\pm$0.000} & 0.511{\scriptsize$\pm$0.001} & 0.504{\scriptsize$\pm$0.000} & 0.501{\scriptsize$\pm$0.000} & 0.507{\scriptsize$\pm$0.001} & 0.506{\scriptsize$\pm$0.000} & 0.791{\scriptsize$\pm$0.000} & 0.015{\scriptsize$\pm$0.000} & 0.050{\scriptsize$\pm$0.000} \\
+EKF-only & 0.680{\scriptsize$\pm$0.001} & 0.948{\scriptsize$\pm$0.001} & 0.519{\scriptsize$\pm$0.001} & 0.504{\scriptsize$\pm$0.000} & 0.530{\scriptsize$\pm$0.001} & 0.636{\scriptsize$\pm$0.000} & 0.877{\scriptsize$\pm$0.000} & 0.149{\scriptsize$\pm$0.002} & 0.299{\scriptsize$\pm$0.002} \\
+LSTM-AE & 0.830{\scriptsize$\pm$0.003} & \textbf{0.985{\scriptsize$\pm$0.001}} & 0.617{\scriptsize$\pm$0.003} & 0.577{\scriptsize$\pm$0.004} & 0.640{\scriptsize$\pm$0.002} & 0.730{\scriptsize$\pm$0.002} & 0.919{\scriptsize$\pm$0.001} & \underline{0.284{\scriptsize$\pm$0.003}} & 0.517{\scriptsize$\pm$0.003} \\
+Supervised GBM$^\dagger$ & 0.900{\scriptsize$\pm$0.005} & \underline{0.976{\scriptsize$\pm$0.002}} & 0.640{\scriptsize$\pm$0.004} & 0.796{\scriptsize$\pm$0.012} & 0.663{\scriptsize$\pm$0.008} & 0.795{\scriptsize$\pm$0.003} & 0.941{\scriptsize$\pm$0.001} & \textbf{0.387{\scriptsize$\pm$0.008}} & \underline{0.603{\scriptsize$\pm$0.004}} \\
+\midrule
+CTG w/o orthogonal split & \textbf{0.945{\scriptsize$\pm$0.006}} & 0.973{\scriptsize$\pm$0.003} & \underline{0.758{\scriptsize$\pm$0.001}} & \textbf{0.965{\scriptsize$\pm$0.000}} & \underline{0.709{\scriptsize$\pm$0.003}} & \textbf{0.870{\scriptsize$\pm$0.001}} & \textbf{0.960{\scriptsize$\pm$0.001}} & 0.191{\scriptsize$\pm$0.020} & 0.515{\scriptsize$\pm$0.006} \\
+CTG w/o car-following & 0.935{\scriptsize$\pm$0.003} & 0.964{\scriptsize$\pm$0.005} & \textbf{0.770{\scriptsize$\pm$0.004}} & 0.930{\scriptsize$\pm$0.002} & \textbf{0.719{\scriptsize$\pm$0.004}} & 0.864{\scriptsize$\pm$0.003} & \underline{0.958{\scriptsize$\pm$0.001}} & 0.202{\scriptsize$\pm$0.010} & \textbf{0.616{\scriptsize$\pm$0.008}} \\
+CTG w/o visibility graph & 0.831{\scriptsize$\pm$0.009} & 0.969{\scriptsize$\pm$0.004} & 0.569{\scriptsize$\pm$0.005} & 0.683{\scriptsize$\pm$0.007} & 0.584{\scriptsize$\pm$0.007} & 0.727{\scriptsize$\pm$0.006} & 0.914{\scriptsize$\pm$0.002} & 0.162{\scriptsize$\pm$0.015} & 0.379{\scriptsize$\pm$0.010} \\
+\textbf{CTG (full)} & \underline{0.936{\scriptsize$\pm$0.003}} & 0.963{\scriptsize$\pm$0.005} & 0.756{\scriptsize$\pm$0.004} & \underline{0.964{\scriptsize$\pm$0.001}} & 0.706{\scriptsize$\pm$0.005} & \underline{0.865{\scriptsize$\pm$0.003}} & 0.957{\scriptsize$\pm$0.001} & 0.164{\scriptsize$\pm$0.016} & 0.485{\scriptsize$\pm$0.001} \\
+\bottomrule
+\end{tabular}
+\end{table*}

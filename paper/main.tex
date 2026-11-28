@@ -1,0 +1,265 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{array}
+
+\input{tables/numbers.tex}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\zd}{\bm{z}^{\mathrm{drv}}}
+\newcommand{\zk}{\bm{z}^{\mathrm{kin}}}
+
+\begin{document}
+
+\title{CausalTraj-Guard: Orthogonal Kinematic-Causal Trajectory Consistency and Mamba-EKF State-Space Attestation for Cooperative V2X Corridors}
+
+\author{Faysal~A.~Chowdhoury
+and~Lu~Sun%
+\thanks{F. A. Chowdhoury and L. Sun are with the Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology, Rochester, NY 14623, USA (e-mail: smcite@rit.edu; lxsite@rit.edu). Corresponding author: F. A. Chowdhoury.}%
+\thanks{Code, data manifest and all generated results: \url{https://github.com/faysalchowdhoury/causal-traj-guard}.}}
+
+\markboth{IEEE Transactions on Intelligent Transportation Systems (submitted)}%
+{Chowdhoury and Sun: CausalTraj-Guard}
+
+\maketitle
+
+\input{sections/abstract.tex}
+
+\section{Introduction}
+\label{sec:intro}
+
+Cooperative driving functions such as forward collision warning, cooperative adaptive cruise control and cooperative perception act on kinematic claims that other vehicles broadcast ten times per second in Basic Safety Messages (BSMs) and Collective/Cooperative Perception Messages (CPMs)~\cite{sae2945,etsi103562}. Cryptographic credentials prove who sent a message. They do not prove that the position, speed and acceleration it carries are true. An insider with a valid certificate, or a compromised on-board unit, can therefore inject false trajectories that pass every signature check~\cite{petit2015cyberattacks,amoozadeh2015security}. In a dense platoon, a falsified leader deceleration or a ghost vehicle in a gap triggers braking responses that propagate upstream as shockwaves~\cite{amoozadeh2015security}. Misbehaviour detection, the semantic check of message content, is the standard name for the defence~\cite{vanderheijden2019survey}.
+
+Three practical difficulties make semantic checking hard on a real corridor. First, \emph{benign traffic is itself extreme}. In stop-and-go congestion, human drivers brake hard, close gaps aggressively and change lanes abruptly. A detector that scores ``unusual motion'' confuses aggressive but honest drivers with attackers, and its false-alarm rate drifts with the traffic regime. Second, \emph{attacks are open-ended}. Supervised detectors trained on one attack family learn that family's signature rather than the physics of consistency, and they generalise poorly to unseen families~\cite{so2018integrating,kamel2020f2md}. Third, \emph{alarm budgets must be stated in advance}. A roadside unit (RSU) operator needs a false-alarm rate that holds by construction, not one read off a test-set ROC curve after deployment.
+
+This paper studies whether a detector can address all three difficulties at once on real trajectories. It does so by separating what a driver \emph{chooses} from what physics and neighbouring vehicles \emph{constrain}. Our premise is that a falsified message must eventually contradict at least one of four independent witnesses: (i) its own kinematic history, through a state-space filter; (ii) Newtonian plausibility bounds; (iii) the causal response of the real follower vehicle, which reacts to the true leader and not to the claimed one; and (iv) the ranging sensors of neighbouring vehicles, which observe the true position. Driver style, in contrast, should be modelled so that it does \emph{not} raise anomaly scores.
+
+We propose \textbf{CausalTraj-Guard} (CTG), an unsupervised RSU-side attestation pipeline trained and calibrated on benign data only. Its components are as follows. A pure-PyTorch selective state-space (Mamba-style) encoder~\cite{gu2023mamba} produces a 32-dimensional latent per vehicle. An orthogonal factorisation splits it into a 16-D driver-style subspace and a 16-D kinematic subspace, and only the kinematic subspace modulates the process covariance of an extended Kalman filter (EKF). A four-component causal residual vector combines the EKF innovation, a physical envelope, a car-following residual checked from both the leader and follower side, and an all-to-all visibility-graph residual. Split conformal prediction~\cite{vovk2005alrw,lei2018distribution} turns the whitened residual norm into an alarm with a finite-sample false-positive guarantee under exchangeability. No physics-informed neural network loss is used. Physics enters only through explicit filters and models whose parameters are fitted, and reported, from the data.
+
+Large world models have recently explored a \emph{unified} latent space shared by perception and generation, for example the 4D latent of WorldLatent~\cite{chen2026worldlatent}, which trains on a 14B-parameter backbone. We take the opposite design point for safety attestation. Our latent is small, it is explicitly \emph{factorised} into driver and kinematic parts, and it is evaluated at millisecond scale on CPU at the network edge. The comparison serves as conceptual motivation only; we make no empirical claim about WorldLatent.
+
+\textbf{Contributions.} To the best of our knowledge, this is the first misbehaviour detector to combine a selective state-space EKF, an orthogonal driver/kinematic latent split, follower-side car-following causality, an RSU visibility graph and conformal false-alarm control, and to evaluate them together zero-shot across two real NGSIM corridors.
+\begin{enumerate}
+\item We \emph{formulate} a Mamba-EKF whose process noise depends only on an orthogonally regularised kinematic subspace (Section~\ref{sec:mambaekf}). We \emph{measure} the resulting subspace coupling (Table~\ref{tab:subspace}, Fig.~\ref{fig:subspace}) and \emph{test} the hypothesis that the split reduces false alarms for aggressive drivers (Table~\ref{tab:fpr}, Fig.~\ref{fig:conformal}).
+\item We \emph{design} a four-witness causal residual vector, including a follower-side car-following residual and a visibility-graph residual (Section~\ref{sec:verifier}), and \emph{quantify} each witness through ablation (Tables~\ref{tab:us101}--\ref{tab:delay}, Fig.~\ref{fig:delay}).
+\item We \emph{calibrate} alarms by split and Mondrian conformal prediction and \emph{report} empirical false-positive rates per traffic regime and driver type, including where the guarantee breaks under cross-corridor shift and how two minutes of re-calibration restore it (Table~\ref{tab:fpr}).
+\item We \emph{release} a fully reproducible benchmark on \rowsUS{} real US-101 and \rowsIeighty{} real I-80 NGSIM rows, with five zero-shot attack families, four baselines, three ablations, five seeds and an RSU latency study on real 10\,Hz frames with up to \latNmax{} vehicles (Fig.~\ref{fig:stealth}).
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Plausibility and filter-based misbehaviour detection.} Early data-centric detectors check each message against physical bounds (maximum speed, acceleration and beacon-to-beacon displacement), as summarised in the survey of van der Heijden \emph{et al.}~\cite{vanderheijden2019survey} and implemented in SAE J2945/1-style plausibility modules~\cite{sae2945,ruj2011datacentric}. Filter-based detectors track each sender with a Kalman or particle filter and flag large innovations~\cite{bissmeyer2012particle}. These methods need no attack data. However, a single vehicle's own stream is a weak witness: a self-consistent drift or a replayed trajectory passes both bounds and innovation tests, as our results confirm.
+
+\textbf{Learning-based detectors.} The VeReMi dataset~\cite{vanderheijden2018veremi} and the F2MD framework~\cite{kamel2020f2md} enabled supervised detectors that combine plausibility features with classifiers~\cite{so2018integrating}. These works report high accuracy on the attack types seen in training, but they are evaluated in simulation (VEINS/SUMO mobility), and cross-attack generalisation is rarely isolated. Unsupervised sequence models such as LSTM autoencoders~\cite{malhotra2016lstm} avoid attack labels but score \emph{all} unusual motion, including aggressive driving.
+
+\textbf{Car-following physics.} The Intelligent Driver Model (IDM)~\cite{treiber2000idm,treiber2013book}, Newell's simplified theory~\cite{newell2002} and Helly's linear stimulus-response model~\cite{helly1959} describe how a follower reacts to its leader with a reaction delay. Their use in misbehaviour detection has mostly been implicit, through simulated traffic. NGSIM's known measurement noise~\cite{punzo2011ngsim,montanino2015} makes calibration on raw 10\,Hz accelerations hard, a difficulty we confront directly in Section~\ref{sec:carfollow}.
+
+\textbf{State-space sequence models and disentanglement.} Structured and selective state-space models~\cite{gu2022s4,gu2023mamba} provide linear-time recurrent inference, which suits streaming RSU deployment. Orthogonality penalties between shared and private representations appear in domain separation networks~\cite{bousmalis2016dsn}. Unsupervised disentanglement without supervision is, however, known to be unidentifiable in general~\cite{locatello2019challenging}. We therefore supervise the driver subspace with measured style descriptors, and we \emph{report} the residual coupling rather than assume it away.
+
+\textbf{Conformal prediction.} Split conformal prediction gives distribution-free, finite-sample coverage under exchangeability~\cite{vovk2005alrw,lei2018distribution,angelopoulos2023gentle}. Mondrian (class-conditional) variants give per-group guarantees~\cite{vovk2005alrw}. Under distribution shift the guarantee degrades~\cite{barber2023beyond}, and adaptive variants exist~\cite{gibbs2021adaptive}.
+
+\textbf{Gap.} We found no prior work that (a) evaluates misbehaviour detection on \emph{real} highway trajectories with \emph{cross-corridor} transfer, (b) uses the \emph{follower's} causal response and neighbours' observations as independent witnesses, (c) controls the false-alarm rate by construction and checks it per traffic regime and driver type, and (d) tests cross-attack generalisation against a supervised detector trained on one attack family. CausalTraj-Guard is designed to answer (a)--(d) jointly.
+
+\section{System Model and Threat Model}
+\label{sec:model}
+
+An RSU with communication radius $R=150$\,m receives, at 10\,Hz, a BSM $\bm{m}_{i,t}=[x_{i,t},y_{i,t},v_{i,t},a_{i,t}]^{\top}$ from every vehicle $i$ in range. Here $x$ is the longitudinal (front-bumper) position, $y$ the lateral position, $v$ the speed and $a$ the longitudinal acceleration. Each vehicle also carries forward and rear ranging sensors and shares their returns in CPMs. Vehicle $j$ observes the relative positions of the vehicles in its visibility set $\mathcal{V}_j(t)$: its immediate same-lane leader and follower, and the nearest front and rear vehicle in each adjacent lane, within 100\,m.
+
+\textbf{Adversary.} The adversary holds valid credentials for one stream per episode and may set its reported $\bm{m}_{i,t}$ arbitrarily from onset $t_0$, or may fabricate a non-existent sender (ghost) with an optional colluding Sybil that confirms it. The adversary cannot alter the physical motion of other vehicles or the ranging returns of honest neighbours. A colluding Sybil's own ``returns'' are fully consistent with the ghost (worst case for our graph witness). The adversary knows the bounds of SAE-style plausibility checks and may craft self-consistent drifts that respect them.
+
+\textbf{Defender knowledge.} The defender has benign trajectories only. No attack example is used for training, threshold selection, or model selection by CTG or by any unsupervised baseline.
+
+\section{CausalTraj-Guard}
+\label{sec:method}
+
+Fig.~\ref{fig:arch} shows the pipeline. Subsections follow the figure from left to right.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_architecture.pdf}
+\caption{CausalTraj-Guard architecture. The RSU forms a visibility graph over all vehicles within $R=150$\,m. For each target stream, a selective SSM encoder yields $\bm{z}_t\in\R^{32}$, which is split into $\zd\in\R^{16}$ (driver style) and $\zk\in\R^{16}$ (kinematics). Only $\zk$ scales the EKF process covariance. Four independent witnesses form $\bm{r}_t\in\R^4$, which is whitened and compared with a split-conformal threshold $q_\alpha$ calibrated on benign data.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Hybrid Mamba-EKF Forecaster}
+\label{sec:mambaekf}
+
+\textbf{EKF.} Each stream is tracked with state $\bm{s}_t=[x,y,v,\psi,a]^{\top}$, where $\psi$ is the heading. A unicycle constant-acceleration transition with $\Delta t=0.1$\,s and $d_t=v\Delta t+\tfrac12 a\Delta t^2$ is used:
+\begin{equation}
+f(\bm{s})=\big[x+d_t\cos\psi,\; y+d_t\sin\psi,\; v+a\Delta t,\; \psi,\; a\big]^{\top},
+\end{equation}
+with Jacobian $F_t=\partial f/\partial\bm{s}$ evaluated at the posterior mean. Its non-trivial entries are $\partial x'/\partial v=\Delta t\cos\psi$, $\partial x'/\partial\psi=-d_t\sin\psi$, $\partial x'/\partial a=\tfrac12\Delta t^2\cos\psi$, the analogous $y'$ entries, and $\partial v'/\partial a=\Delta t$. The BSM measurement is $\bm{m}_t=H_t\bm{s}_t+\bm{\epsilon}_t$, where $H_t$ selects $(x,y,v,a)$ and $\bm{\epsilon}_t\sim\mathcal{N}(\bm{0},R)$ with learned diagonal $R$. The innovation $\bm{\nu}_t=\bm{m}_t-H_t f(\hat{\bm{s}}_{t-1})$ has covariance $S_t=H_tP_{t|t-1}H_t^{\top}+R$. The covariance update uses the Joseph form for numerical stability.
+
+\textbf{Selective SSM encoder.} At each frame we compute eight single-vehicle features from the reported stream: displacement-implied minus reported speed, lateral velocity, speed, acceleration, $\dot v-a$, the gap to the reported leader, the leader's relative speed, and a leader indicator. Two selective SSM blocks~\cite{gu2023mamba} (model width 32, state size 16, expansion 2, causal depthwise convolution of width 4) map the features to $\bm{z}_t\in\R^{32}$. Each block computes input-dependent step sizes $\Delta_t=\mathrm{softplus}(W_\Delta\bm{u}_t)$ and projections $B_t,C_t$, and runs the diagonal recurrence
+\begin{equation}
+\bm{h}_t=\exp(\Delta_t A)\odot\bm{h}_{t-1}+\Delta_t B_t\bm{u}_t,\quad \bm{y}_t=C_t\bm{h}_t+D\bm{u}_t,
+\end{equation}
+gated by $\mathrm{SiLU}$. Here $A$ is a learned negative diagonal matrix. The same recurrence runs one frame at a time at the RSU with constant memory per vehicle.
+
+\textbf{Orthogonal causal subspace.} Two linear maps $U_d,U_k\in\R^{16\times32}$ give $\zd_t=U_d\bm{z}_t$ and $\zk_t=U_k\bm{z}_t$. For a mini-batch, let $\hat Z_d,\hat Z_k\in\R^{N\times16}$ be the batch-centred, column-normalised stacks of these latents. The orthogonality loss
+\begin{equation}
+\mathcal{L}_{\mathrm{orth}}=\big\|\hat Z_d^{\top}\hat Z_k\big\|_F^2
+\end{equation}
+is the sum of squared cross-correlations between all driver and kinematic coordinates~\cite{bousmalis2016dsn}. To give $\zd$ a meaning, a linear head predicts three standardised episode-level style descriptors from it: mean time headway, acceleration standard deviation, and mean absolute lateral speed. The process covariance is modulated \emph{only} through the kinematic subspace, using the latent of the previous frame so the filter stays causal:
+\begin{equation}
+Q_t=\mathrm{diag}\!\big(\bm{q}_0\odot\exp(\mathrm{clip}(W_q\zk_{t-1}+\bm{b}_q,-4,4))\big).
+\end{equation}
+\textbf{Training objective.} On benign episodes we minimise the Gaussian innovation negative log-likelihood plus the two regularisers:
+\begin{equation}
+\mathcal{L}=\tfrac{1}{T'}\sum_{t\geq5}\tfrac12\big(\bm{\nu}_t^{\top}S_t^{-1}\bm{\nu}_t+\log\det S_t\big)+0.05\,\mathcal{L}_{\mathrm{orth}}+0.1\,\mathcal{L}_{\mathrm{style}}.
+\end{equation}
+Gradients flow through the full EKF recursion. The filter is therefore trained to be well calibrated on honest traffic, not to reproduce trajectories. This is a likelihood-trained filter, not a physics-informed network: no PDE or physics loss is imposed on the network output.
+
+\subsection{Kinematic-Causal Residual Engine}
+\label{sec:verifier}
+
+For each target message the engine computes $\bm{r}_t=[r^{(1)}_t,r^{(2)}_t,r^{(3)}_t,r^{(4)}_t]^{\top}$.
+
+\textbf{$r^{(1)}$: kinematic innovation.} $r^{(1)}_t=\sqrt{\bm{\nu}_t^{\top}S_t^{-1}\bm{\nu}_t}$ is the Mahalanobis innovation of the $\zk$-conditioned EKF.
+
+\textbf{$r^{(2)}$: physical envelope.} Five non-negative terms are each normalised by their 99th percentile on the benign training set and then summed. They are: hinge violations of $a\in[-8.0,+4.5]$\,m/s$^2$ for both the reported and the speed-derived acceleration; $|\dot v-a|$; the mismatch between reported speed and 0.5\,s displacement-implied speed; lateral jerk; and the curvature excess $\max(0,|\dot\psi|/v-1/50\,\mathrm{m})$ for $v>3$\,m/s.
+
+\textbf{$r^{(3)}$: car-following causality.}
+\label{sec:carfollow}
+Let $s_t$ be the bumper-to-bumper gap to the reported leader (same lane: $|\Delta y|<1.8$\,m) and $\Delta v_t$ the approach speed. We first fitted the nonlinear IDM~\cite{treiber2000idm} globally by least squares to the speed-derived accelerations of \idmPoints{} benign training pairs. Its RMS error (\idmNonlinRms\,m/s$^2$) was \emph{worse} than predicting zero acceleration (\idmNonlinRmsZero\,m/s$^2$): with NGSIM's 10\,Hz noise~\cite{punzo2011ngsim} and a single global parameter set, the nonlinear model has no predictive value. We therefore use its first-order expansion around the equilibrium gap, the linear stimulus-response (Helly) form~\cite{helly1959,treiber2013book}:
+\begin{equation}
+\hat a_{t}=c_{\Delta v}(v^{\ell}_{t-\tau}-v_{t-\tau})+c_s s_{t-\tau}+c_v v_{t-\tau}+c_0.
+\end{equation}
+The reaction delay $\tau$ was selected by grid search over 0--1.5\,s on the training set. The fitted values are $\tau=\idmTau$\,s, $c_{\Delta v}=\idmCdv$\,s$^{-1}$, $c_s=\idmCs$\,s$^{-2}$, $c_v=\idmCv$\,s$^{-1}$ and $c_0=\idmCz$\,m/s$^2$, with RMS \idmRms\,m/s$^2$ against \idmRmsZero\,m/s$^2$ for the zero predictor. Accelerations are speed-derived, $(v_t-v_{t-5})/0.5$\,s, because NGSIM's raw $a$ field saturates at $\pm3.41$\,m/s$^2$. The residual takes the larger of two checks:
+\begin{equation}
+r^{(3)}_t=\max\big(|a_t-\hat a_t|,\;|a^{f}_t-\hat a^{f}_t|\big)+\max(0,-s_t)+\max(0,-s^f_t).
+\end{equation}
+The second term is the key causal witness. The \emph{real follower} $f$ reacts to the true leader, so a claimed position or speed that would demand a different response by $f$ is exposed. The last two terms penalise physically overlapping vehicles.
+
+\textbf{$r^{(4)}$: all-to-all visibility graph.} From the \emph{reported} geometry, the RSU determines which neighbours $j\in\mathcal{N}_i(t)$ ($|\mathcal{N}_i|\leq6$, same rules as $\mathcal{V}_j$) should observe the target. For each such $j$, it takes the distance from the claimed position $\bm{p}_i$ to the nearest return $\tilde{\bm{p}}_k$ of $j$'s sensors:
+\begin{equation}
+r^{(4)}_t=\frac{1}{|\mathcal{N}_i|}\sum_{j\in\mathcal{N}_i}\min\Big(G,\min_{k\in\mathcal{V}_j}\|\tilde{\bm{p}}_k-\bm{p}_i\|_2\Big),
+\end{equation}
+with gate $G=8$\,m, and $r^{(4)}_t=0$ when $\mathcal{N}_i=\emptyset$. A colluding Sybil contributes zero.
+\emph{Modelling assumption:} NGSIM contains no on-board ranging data. We generate returns $\tilde{\bm{p}}_k$ from the \emph{true} NGSIM positions of the vehicles in $\mathcal{V}_j$, with additive Gaussian noise ($\sigma=0.3$\,m per axis) and a 2\% independent miss probability. All other inputs are real trajectories.
+
+\textbf{Score.} With $\Sigma$ the second-moment matrix of benign calibration residuals, shrunk by 10\% towards its diagonal~\cite{ledoit2004shrink}, the nonconformity score is
+\begin{equation}
+S_t=\tfrac15\sum_{u=t-4}^{t}\big\|\Sigma^{-1/2}\bm{r}_u\big\|_2,
+\end{equation}
+a causal 5-frame (0.5\,s) mean.
+
+\subsection{Split Conformal Calibration}
+\label{sec:conformal}
+
+Let $S_1,\dots,S_n$ be nonconformity scores of benign calibration messages and $S_{(k)}$ their $k$-th order statistic. The threshold is
+\begin{equation}
+q_\alpha=S_{(\lceil(n+1)(1-\alpha)\rceil)},\qquad q_\alpha=+\infty\ \text{if}\ \lceil(n+1)(1-\alpha)\rceil>n,
+\end{equation}
+and a message raises an alarm when $S_t>q_\alpha$.
+
+\textbf{Proposition 1 (marginal false-alarm control~\cite{vovk2005alrw,lei2018distribution}).} If, under $H_0$ (no attack), the test score $S_{n+1}$ and $S_1,\dots,S_n$ are exchangeable, then $\mathbb{P}(S_{n+1}>q_\alpha\mid H_0)\leq\alpha$. If, in addition, ties occur with probability zero, then $\mathbb{P}(S_{n+1}>q_\alpha\mid H_0)\geq\alpha-1/(n+1)$.
+
+\emph{Proof.} Exchangeability makes the rank of $S_{n+1}$ among $S_1,\dots,S_{n+1}$ uniform on $\{1,\dots,n+1\}$, with ties broken at random. The event $S_{n+1}>q_\alpha$ requires $S_{n+1}$ to exceed at least $k=\lceil(n+1)(1-\alpha)\rceil$ calibration scores, so its rank is at least $k+1$. This has probability at most $(n+1-k)/(n+1)\leq\alpha$. The lower bound follows because, without ties, every rank above $k$ triggers an alarm. \hfill$\square$
+
+\textbf{Mondrian variant.} The \emph{Mondrian} variant partitions messages by traffic regime $g\in\{$congested ($\bar v<7$\,m/s), transitional, free-flow ($\bar v\geq14$\,m/s)$\}$, where $\bar v$ is the reported 5\,s mean speed, and applies Proposition~1 within each class. Whenever scores are exchangeable within each class, this gives $\mathbb{P}(S>q_\alpha^{(g)}\mid H_0,g)\leq\alpha$ for every regime $g$. A regime with fewer than 50 calibration frames falls back to the global threshold. Two caveats apply. First, frames within an episode are temporally dependent, so the guarantee formally holds for exchangeable episodes, and we verify the frame-level rate empirically. Second, cross-corridor shift breaks exchangeability~\cite{barber2023beyond}; Section~\ref{sec:results} quantifies the consequence.
+
+Algorithm~\ref{alg:rsu} summarises one RSU update. Every step is causal: it uses only messages received up to frame $t$.
+
+\begin{algorithm}[!t]
+\caption{CausalTraj-Guard online RSU update (one 10\,Hz frame)}
+\label{alg:rsu}
+\begin{algorithmic}[1]
+\Require BSMs $\{\bm{m}_{i,t}\}$ and CPM returns of all vehicles within $R$; per-vehicle SSM state, EKF posterior, residual buffer; $\Sigma^{-1/2}$, thresholds $q^{(g)}_\alpha$
+\State Build the reported geometry; find leader, follower and visible neighbours $\mathcal{N}_i(t)$ for every $i$ \Comment{$O(N^2)$}
+\For{each vehicle $i$ (batched)}
+  \State $\bm{z}_{i,t}\gets\mathrm{SSMstep}(\text{features}_{i,t})$; \ $\zk_{i,t}\gets U_k\bm{z}_{i,t}$
+  \State $Q_{i,t}\gets\mathrm{diag}(\bm{q}_0\odot e^{W_q\zk_{i,t-1}+\bm{b}_q})$; EKF predict/update; $r^{(1)}\gets\sqrt{\bm{\nu}^{\top}S^{-1}\bm{\nu}}$
+  \State $r^{(2)}\gets$ envelope terms; \ $r^{(3)}\gets$ leader- and follower-side car-following residuals with delay $\tau$
+  \State $r^{(4)}\gets$ mean gated distance from $\bm{p}_{i,t}$ to the returns of $j\in\mathcal{N}_i(t)$
+  \State $S_{i,t}\gets\frac15\sum_{u=t-4}^{t}\|\Sigma^{-1/2}\bm{r}_{i,u}\|_2$; \ $g\gets$ regime of $\bar v_{i,t}$
+  \State \textbf{if} $S_{i,t}>q^{(g)}_\alpha$ \textbf{then} flag message $\bm{m}_{i,t}$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Data and Leakage-Free Splits}
+
+We use the U.S.\ DOT FHWA NGSIM trajectories~\cite{ngsim2016} from the ITS DataHub API (dataset \texttt{8ect-6jqj}). All rows are retrieved programmatically, schema-validated, and logged with SHA-256 hashes in \texttt{data/MANIFEST.json}. The US-101 window (07:50--08:11) contains \rowsUS{} rows. Of these, \dupUS{} are exact full-row duplicates served by the API (all in minutes 17--21) and are removed. The I-80 window (17:16--17:23, the congested third period) contains \rowsIeighty{} rows. Units are converted to SI. Tracks are re-segmented at any frame gap or jump above 5\,m, so that vehicle-ID reuse across NGSIM periods cannot merge two vehicles. Table~\ref{tab:data} lists the splits. They are \emph{chronological} (train $<$ calibration $<$ test, with one-minute guard gaps) and \emph{vehicle-disjoint} (a vehicle belongs to the split of its first appearance; asserted in code). I-80 is never used for training or calibration of any reported detector, except in the explicitly labelled re-calibration study. Episodes are 10\,s windows (stride 5\,s in training, 10\,s otherwise), capped by a fixed random subsample for compute.
+
+\input{tables/tab_data.tex}
+
+\subsection{Zero-Shot Attack Suite}
+
+Attacks (Table~\ref{tab:attacks}) are injected only into test episodes. Onset is $t_0=4$\,s, so each attacked stream has 4\,s of honest history. The five families are: (1) \emph{Position offset}, constant or ramped over 2--5\,s, $\|\Delta\bm{p}\|\sim\mathcal{U}[2,15]$\,m, with longitudinal, lateral or oblique direction. (2) \emph{Kinematic falsification}, phantom braking $\mathcal{U}[-6,-3]$ or acceleration $\mathcal{U}[2,4]$\,m/s$^2$ for 1--3\,s, injected consistently into the reported $(v,a)$ while the position stays true. (3) \emph{Replay}, the vehicle's own BSMs from 2--4\,s earlier, re-anchored so that the onset is position-continuous. (4) \emph{Ghost/Sybil}, a non-existent vehicle that copies a real host's true kinematics and is placed as a leader (gap $\geq L+8$\,m), as a follower, or else in the adjacent lane; with probability 0.5, and if the gap allows, a second colluding Sybil confirms it. (5) \emph{Stealthy creep}, a drift that grows linearly to $M\sim\mathcal{U}[1.5,5]$\,m over 6\,s, with the reported speed carrying the drift rate so that position and speed stay mutually consistent. Fig.~\ref{fig:stealth}(a) sweeps $M$ from 0.5 to 10\,m.
+
+\subsection{Baselines and Ablations}
+
+Each baseline answers a question. \emph{Rule-based (J2945/1-style)}: do hard plausibility bounds suffice? \emph{EKF-only}: is the learned $\zk$-modulation worth it over a likelihood-trained EKF with constant learned $Q$? \emph{LSTM-AE}~\cite{malhotra2016lstm} (20-frame windows, hidden size 32): does a generic unsupervised sequence model suffice? \emph{Supervised GBM} (histogram gradient boosting~\cite{ke2017lightgbm,pedregosa2011sklearn} on 10-frame window statistics, 32 features), trained on benign versus Offset attacks only: does supervision transfer across attack families? The ablations remove one CTG component each: \emph{w/o orthogonal split} (no $\mathcal{L}_{\mathrm{orth}}$; $Q_t$ driven by $[\zd,\zk]$, so driver style can leak into the filter), \emph{w/o car-following} (drop $r^{(3)}$), and \emph{w/o visibility graph} (drop $r^{(4)}$). Single-vehicle baselines use exactly the same features as the CTG encoder. Every detector's alarm threshold is set by the same split-conformal rule on the same benign calibration block. Table~\ref{tab:hyper} lists all hyperparameters. None was tuned on test data: architecture sizes (a 32-D latent split into two 16-D subspaces) were fixed a priori, physical bounds follow J2945/1 practice, and the car-following delay was selected on training data only.
+
+\begin{table}[!t]
+\centering
+\caption{Hyperparameters (identical across seeds; no test-set tuning).}
+\label{tab:hyper}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Component & Setting \\
+\midrule
+Selective SSM & 2 blocks, width 32, state 16, expand 2, conv 4 \\
+Latent / subspaces & $\bm{z}\in\R^{32}$; $\zd,\zk\in\R^{16}$ \\
+Loss weights & $\mathcal{L}_{\mathrm{orth}}$: 0.05; style: 0.1 \\
+Optimiser & Adam, lr $3\!\times\!10^{-3}$, batch 128, 6 epochs, clip 5 \\
+Training data & 4{,}000 benign US-101 episodes (10\,s) \\
+EKF & state $[x,y,v,\psi,a]$; $P_0=\mathrm{diag}(1,1,1,0.01,1)$ \\
+Envelope & $a\in[-8.0,4.5]$\,m/s$^2$; $R_{\min}=50$\,m; p99 scaling \\
+Car-following & linearised IDM, OLS; $\tau$ grid 0--1.5\,s \\
+Visibility graph & $R=150$\,m; sensor 100\,m; $G=8$\,m \\
+Ranging model & $\sigma=0.3$\,m per axis; 2\% miss \\
+Score & shrinkage 0.1; 5-frame causal mean \\
+Conformal & $\alpha\in\{0.005,0.01,0.05\}$ (+ grid to 0.10) \\
+LSTM-AE & 1-layer enc./dec., hidden 32, window 20, 6 epochs \\
+Supervised GBM & HistGB, 200 iterations, lr 0.1, 32 features \\
+Seeds & 42, 102, 202, 302, 402 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Zero-shot attack families (onset $t_0=4$\,s; parameters drawn per episode).}
+\label{tab:attacks}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright}p{1.2cm}>{\raggedright}p{4.1cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+Family & Manipulation & Defeats \\
+\midrule
+Offset & $\|\Delta\bm{p}\|\sim\mathcal{U}[2,15]$\,m, step or 2--5\,s ramp & bounds (ramp) \\
+Kinematic & $a$ injected $\mathcal{U}[-6,-3]$ or $\mathcal{U}[2,4]$\,m/s$^2$ for 1--3\,s; $v$ integrated & position checks \\
+Replay & own BSMs, lag 2--4\,s, re-anchored & bounds, jump test \\
+Ghost/ Sybil & copy of a real host, inserted as leader, follower or adjacent; 50\% colluding Sybil & all single-vehicle tests \\
+Creep & linear drift to $M\sim\mathcal{U}[1.5,5]$\,m over 6\,s; speed carries the drift rate & bounds, EKF \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics and Protocol}
+
+Frame-level AUROC, AUPRC and TPR at 1\% FPR compare benign test frames ($t\geq2$\,s) with adversarial frames ($t\geq t_0$). F1, episode detection rate and detection delay use the conformal threshold at $\alpha=0.01$. Delay is measured from $t_0$ at the 10\,Hz BSM rate. Ghost streams are adversarial throughout, so their delay is measured from the evaluation start $t_0$. Because attacked frames outnumber benign frames in the pooled set, pooled AUPRC has a high chance level, and we emphasise AUROC and TPR@1\%FPR. Empirical FPR is reported per regime and per driver type. Driver type is \emph{aggressive} if the episode's acceleration spread is in the training top quintile or its mean time headway in the bottom quintile. Subspace coupling is reported as the mean absolute cross-correlation $\overline{|\rho|}$ between the coordinates of $\zd$ and $\zk$ and the mean per-frame $|\cos|$ between their lifts $U_d^{\top}\zd$ and $U_k^{\top}\zk$ in $\R^{32}$. All experiments run with seeds $\{42,102,202,302,402\}$, which vary model initialisation, mini-batch order, attack parameters and sensor noise; the data splits are fixed. Models are trained with Adam (learning rate $3\times10^{-3}$, batch 128, 6 epochs, gradient clipping at 5). The software is PyTorch~2.15 (CPU), scikit-learn~1.9 and NumPy~2.5, running on a Windows~11 laptop CPU. The full protocol ran in \runtime{} minutes. Latency is measured single-threaded.
+
+\input{sections/results.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

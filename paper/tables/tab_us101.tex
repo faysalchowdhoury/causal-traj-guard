@@ -1,0 +1,24 @@
+\begin{table*}[!t]
+\centering
+\caption{Zero-shot detection on held-out US-101 test episodes (in-corridor). Frame-level metrics, mean$\pm$std over five seeds; best in bold, second underlined. $^\dagger$Trained on Offset attacks only, so its Offset column is not zero-shot. F1 at the conformal threshold $\alpha=0.01$ calibrated on benign US-101 data.}
+\label{tab:us101}
+\setlength{\tabcolsep}{2.6pt}
+\footnotesize
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{6}{c}{AUROC $\uparrow$} & AUPRC $\uparrow$ & TPR@1\%FPR $\uparrow$ & F1 $\uparrow$ \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}\cmidrule(lr){10-10}
+Method & Offset & Kinem. & Replay & Ghost & Creep & All & All & All & All \\
+\midrule
+Rule-based (J2945/1) & 0.504{\scriptsize$\pm$0.000} & 0.513{\scriptsize$\pm$0.000} & 0.505{\scriptsize$\pm$0.000} & 0.500{\scriptsize$\pm$0.000} & 0.507{\scriptsize$\pm$0.001} & 0.506{\scriptsize$\pm$0.000} & 0.792{\scriptsize$\pm$0.000} & 0.019{\scriptsize$\pm$0.000} & 0.027{\scriptsize$\pm$0.001} \\
+EKF-only & 0.684{\scriptsize$\pm$0.002} & 0.962{\scriptsize$\pm$0.001} & 0.525{\scriptsize$\pm$0.001} & 0.502{\scriptsize$\pm$0.000} & 0.530{\scriptsize$\pm$0.001} & 0.640{\scriptsize$\pm$0.000} & 0.882{\scriptsize$\pm$0.000} & 0.180{\scriptsize$\pm$0.001} & 0.284{\scriptsize$\pm$0.002} \\
+LSTM-AE & 0.846{\scriptsize$\pm$0.002} & \textbf{0.989{\scriptsize$\pm$0.001}} & 0.645{\scriptsize$\pm$0.004} & 0.570{\scriptsize$\pm$0.002} & 0.665{\scriptsize$\pm$0.004} & 0.743{\scriptsize$\pm$0.002} & 0.925{\scriptsize$\pm$0.000} & 0.346{\scriptsize$\pm$0.003} & 0.492{\scriptsize$\pm$0.004} \\
+Supervised GBM$^\dagger$ & 0.911{\scriptsize$\pm$0.002} & 0.980{\scriptsize$\pm$0.002} & 0.699{\scriptsize$\pm$0.004} & 0.793{\scriptsize$\pm$0.012} & 0.674{\scriptsize$\pm$0.009} & 0.811{\scriptsize$\pm$0.003} & 0.947{\scriptsize$\pm$0.001} & 0.408{\scriptsize$\pm$0.002} & \underline{0.570{\scriptsize$\pm$0.003}} \\
+\midrule
+CTG w/o orthogonal split & \textbf{0.961{\scriptsize$\pm$0.004}} & 0.986{\scriptsize$\pm$0.002} & 0.814{\scriptsize$\pm$0.002} & \underline{0.993{\scriptsize$\pm$0.000}} & 0.741{\scriptsize$\pm$0.003} & \textbf{0.899{\scriptsize$\pm$0.001}} & \textbf{0.973{\scriptsize$\pm$0.000}} & \textbf{0.561{\scriptsize$\pm$0.001}} & 0.516{\scriptsize$\pm$0.005} \\
+CTG w/o car-following & 0.949{\scriptsize$\pm$0.002} & 0.979{\scriptsize$\pm$0.003} & \textbf{0.822{\scriptsize$\pm$0.004}} & 0.973{\scriptsize$\pm$0.000} & \textbf{0.752{\scriptsize$\pm$0.004}} & 0.895{\scriptsize$\pm$0.002} & 0.971{\scriptsize$\pm$0.001} & 0.542{\scriptsize$\pm$0.004} & \textbf{0.628{\scriptsize$\pm$0.009}} \\
+CTG w/o visibility graph & 0.838{\scriptsize$\pm$0.009} & \underline{0.986{\scriptsize$\pm$0.002}} & 0.605{\scriptsize$\pm$0.005} & 0.624{\scriptsize$\pm$0.006} & 0.592{\scriptsize$\pm$0.004} & 0.729{\scriptsize$\pm$0.005} & 0.920{\scriptsize$\pm$0.002} & 0.317{\scriptsize$\pm$0.004} & 0.346{\scriptsize$\pm$0.011} \\
+\textbf{CTG (full)} & \underline{0.952{\scriptsize$\pm$0.002}} & 0.980{\scriptsize$\pm$0.003} & \underline{0.814{\scriptsize$\pm$0.004}} & \textbf{0.993{\scriptsize$\pm$0.000}} & \underline{0.741{\scriptsize$\pm$0.005}} & \underline{0.896{\scriptsize$\pm$0.002}} & \underline{0.972{\scriptsize$\pm$0.001}} & \underline{0.559{\scriptsize$\pm$0.004}} & 0.484{\scriptsize$\pm$0.003} \\
+\bottomrule
+\end{tabular}
+\end{table*}

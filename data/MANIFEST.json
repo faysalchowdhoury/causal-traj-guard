@@ -1,0 +1,71 @@
+{
+  "us101_p1": {
+    "file": "raw/us101_p1.csv",
+    "source": "https://data.transportation.gov/resource/8ect-6jqj.csv",
+    "dataset": "USDOT ITS DataHub - Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data (8ect-6jqj)",
+    "soql_where": "location='us-101' AND global_time >= 1118846979700 AND global_time < 1118848239700",
+    "location": "us-101",
+    "global_time_window_ms": [
+      1118846979700,
+      1118848239700
+    ],
+    "rows": 2056569,
+    "duplicate_vehicle_time_rows": 345356,
+    "unique_vehicles": 2483,
+    "frames": 12600,
+    "sha256": "eab7bed082b37fb827b0bb9021abef33d1f6c2525143e65cdebf515b0b567113",
+    "columns": [
+      "vehicle_id",
+      "frame_id",
+      "global_time",
+      "local_x",
+      "local_y",
+      "v_length",
+      "v_width",
+      "v_class",
+      "v_vel",
+      "v_acc",
+      "lane_id",
+      "preceding",
+      "following",
+      "space_headway",
+      "time_headway",
+      "location"
+    ]
+  },
+  "i80_p3": {
+    "file": "raw/i80_p3.csv",
+    "source": "https://data.transportation.gov/resource/8ect-6jqj.csv",
+    "dataset": "USDOT ITS DataHub - Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data (8ect-6jqj)",
+    "soql_where": "location='i-80' AND global_time >= 1113437727500 AND global_time < 1113438147500",
+    "location": "i-80",
+    "global_time_window_ms": [
+      1113437727500,
+      1113438147500
+    ],
+    "rows": 704811,
+    "duplicate_vehicle_time_rows": 0,
+    "unique_vehicles": 1142,
+    "frames": 4200,
+    "sha256": "a3be054c37196a74edec0c03b9a3bfa73965df54ccb199e7e7b4c3de2ded8e04",
+    "columns": [
+      "vehicle_id",
+      "frame_id",
+      "global_time",
+      "local_x",
+      "local_y",
+      "v_length",
+      "v_width",
+      "v_class",
+      "v_vel",
+      "v_acc",
+      "lane_id",
+      "preceding",
+      "following",
+      "space_headway",
+      "time_headway",
+      "location"
+    ]
+  },
+  "_note": "Real NGSIM trajectories (feet, ft/s, ft/s^2 in raw files). Converted to SI in src/data/ngsim.py. I-24 MOTION and highD require registration and are not fetched."
+}

@@ -1,0 +1,21 @@
+\begin{table}[!t]
+\centering
+\caption{Chronological, vehicle-disjoint splits of real NGSIM data (10\,s episodes at 10\,Hz). Speed regimes from the 5\,s mean reported speed: congested $<7$, free-flow $\geq 14$\,m/s.}
+\label{tab:data}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrccc}
+\toprule
+Split & Window (local time) & Episodes & Veh. & $\bar v$ (m/s) & Cong. & Free \\
+\midrule
+Train (benign) & US-101 07:50--07:59 & 4,000 & 1,292 & 12.4 & 0.09 & 0.31 \\
+Calibration (benign) & US-101 08:00--08:04 & 1,500 & 619 & 9.1 & 0.30 & 0.11 \\
+Test, in-corridor & US-101 08:05--08:11 & 1,500 & 681 & 8.7 & 0.33 & 0.12 \\
+Re-calibration (study) & I-80 17:16--17:18 & 600 & 298 & -- & -- & -- \\
+Test, cross-corridor & I-80 17:18--17:23 & 1,500 & 601 & 6.5 & 0.57 & 0.02 \\
+\midrule
+\multicolumn{7}{l}{\scriptsize Raw rows: US-101 2,056,569 (SHA-256 \texttt{eab7bed082b3}\ldots), I-80 704,811 (\texttt{a3be054c3719}\ldots).} \\
+\bottomrule
+\end{tabular}}
+\end{table}

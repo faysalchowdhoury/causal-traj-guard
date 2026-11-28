@@ -1,0 +1,38 @@
+{
+ "fig1_architecture": {
+  "layout_ok": true,
+  "score": 100.0,
+  "overlaps": [],
+  "clipped": []
+ },
+ "fig2_orthogonal_subspace_geometry": {
+  "layout_ok": true,
+  "score": 100.0,
+  "overlaps": [],
+  "clipped": []
+ },
+ "fig3_roc_cross_attack": {
+  "layout_ok": true,
+  "score": 100.0,
+  "overlaps": [],
+  "clipped": []
+ },
+ "fig4_conformal_calibration": {
+  "layout_ok": true,
+  "score": 100.0,
+  "overlaps": [],
+  "clipped": []
+ },
+ "fig5_detection_delay_ablation": {
+  "layout_ok": true,
+  "score": 100.0,
+  "overlaps": [],
+  "clipped": []
+ },
+ "fig6_stealth_boundary_latency": {
+  "layout_ok": true,
+  "score": 100.0,
+  "overlaps": [],
+  "clipped": []
+ }
+}

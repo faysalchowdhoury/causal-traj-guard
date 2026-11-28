@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite it as below."
+title: "CausalTraj-Guard: Orthogonal Kinematic-Causal Trajectory Consistency and Mamba-EKF State-Space Attestation for Cooperative V2X Corridors"
+authors:
+  - family-names: Chowdhoury
+    given-names: Faysal A.
+    email: smcite@rit.edu
+    affiliation: "Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology, Rochester, NY, USA"
+  - family-names: Sun
+    given-names: Lu
+    email: lxsite@rit.edu
+    affiliation: "Department of Civil Engineering Technology, Environmental Management and Safety, Rochester Institute of Technology, Rochester, NY, USA"
+license: MIT
+repository-code: "https://github.com/faysalchowdhoury/causal-traj-guard"
+date-released: 2026-11-28
+keywords:
+  - V2X misbehavior detection
+  - NGSIM
+  - Mamba
+  - extended Kalman filter
+  - conformal prediction
+  - car-following

@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{Episode-level operation at the calibrated threshold $\alpha=0.01$ (mean over five seeds and the five attack families). DR: fraction of attacked episodes with at least one alarm in the 6\,s after onset; FA: fraction of \emph{benign} episodes with at least one alarm in the same window (chance reference for DR); Delay: median onset-to-first-alarm time of detected episodes (ms).}
+\label{tab:delay}
+\setlength{\tabcolsep}{2.2pt}
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{US-101} & \multicolumn{3}{c}{I-80 (zero-shot)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & DR$\uparrow$ & FA$\downarrow$ & Delay$\downarrow$ & DR$\uparrow$ & FA$\downarrow$ & Delay$\downarrow$ \\
+\midrule
+Rule-based (J2945/1) & 0.395 & 0.143 & 668 & 0.474 & 0.275 & 724 \\
+EKF-only & 0.425 & 0.114 & 1212 & 0.490 & 0.223 & 1290 \\
+LSTM-AE & 0.514 & 0.026 & 1062 & 0.575 & 0.120 & 1024 \\
+Supervised GBM$^\dagger$ & 0.614 & 0.032 & 1120 & 0.678 & 0.104 & 988 \\
+\midrule
+CTG w/o orthogonal split & 0.631 & 0.023 & 1644 & 0.667 & 0.145 & 1248 \\
+CTG w/o car-following & 0.729 & 0.034 & 1580 & 0.761 & 0.185 & 1204 \\
+CTG w/o visibility graph & 0.443 & 0.025 & 1446 & 0.536 & 0.147 & 1136 \\
+\textbf{CTG (full)} & 0.606 & 0.022 & 1510 & 0.647 & 0.145 & 1236 \\
+\bottomrule
+\end{tabular}
+\end{table}
